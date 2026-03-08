@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Group Voice Chat</title>
+
+<style>
+body{
+font-family:sans-serif;
+text-align:center;
+background:#f0f0f0;
+}
+
+input,button{
+font-size:18px;
+padding:10px;
+margin:10px;
+}
+
+#audios audio{
+display:block;
+margin:5px auto;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Group Voice Chat</h2>
+
+<input id="room" placeholder="Room ID">
+<br>
+
+<button onclick="joinRoom()">参加</button>
+
+<div id="audios"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.4.7/dist/peerjs.min.js"></script>
+
+<script>
+
+let peer = new Peer()
+let localStream
+let connections = []
+
+async function joinRoom(){
+
+let room = document.getElementById("room").value
+
+localStream = await navigator.mediaDevices.getUserMedia({audio:true})
+
+peer.on("call", call => {
+
+call.answer(localStream)
+
+call.on("stream", stream => {
+addAudio(stream)
+})
+
+})
+
+let call = peer.call(room, localStream)
+
+call.on("stream", stream => {
+addAudio(stream)
+})
+
+}
+
+function addAudio(stream){
+
+let audio = document.createElement("audio")
+
+audio.srcObject = stream
+audio.autoplay = true
+
+document.getElementById("audios").appendChild(audio)
+
+}
+
+</script>
+
+</body>
+</html>
